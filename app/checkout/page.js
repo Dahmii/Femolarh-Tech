@@ -113,6 +113,20 @@ export default function CheckoutPage() {
   async function handleWhatsAppOrder() {
     if (!validate()) return;
     setServerError("");
+
+    // WhatsApp ordering should work even if the optional order API or its
+    // server-side storage is unavailable.
+    const lines = items.map((item) => `- ${item.qty}x ${item.name} - ${formatNaira(item.price * item.qty)}`).join("\n");
+    const text = `Hi ${BUSINESS.name}, I'd like to place an order:\n\n${lines}\n\nDelivery: ${formatNaira(
+      DELIVERY_FEE
+    )}\nTotal: ${formatNaira(grandTotal)}\n\nCustomer details\nName: ${form.name}\nPhone: ${form.phone}\nEmail: ${form.email || "Not provided"}\nAddress: ${form.address}, ${form.city}`;
+
+    window.open(`https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    clearCart();
+    router.push("/shop");
+    return;
+
+    /* Legacy API-backed WhatsApp flow, retained here temporarily for removal.
     setSubmitting(true);
     try {
       const order = await createOrder("whatsapp");
@@ -128,6 +142,7 @@ export default function CheckoutPage() {
     } finally {
       setSubmitting(false);
     }
+    */
   }
 
   if (hydrated && items.length === 0) {
