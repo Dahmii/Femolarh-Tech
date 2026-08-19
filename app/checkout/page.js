@@ -102,7 +102,7 @@ export default function CheckoutPage() {
     try {
       const order = await createOrder("whatsapp");
       const lines = order.items.map((i) => `• ${i.qty}x ${i.name} — ${formatNaira(i.subtotal)}`).join("\n");
-      const text = `Hi doobrystore, I'd like to complete an order:\n\n${lines}\n\nDelivery: ${formatNaira(
+      const text = `Hi FemolarhTech, I'd like to complete an order:\n\n${lines}\n\nDelivery: ${formatNaira(
         DELIVERY_FEE
       )}\nTotal: ${formatNaira(order.total + DELIVERY_FEE)}\n\nName: ${form.name}\nPhone: ${form.phone}\nAddress: ${form.address}, ${form.city}\n\nOrder ref: ${order.id}`;
       window.open(`https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
