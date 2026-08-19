@@ -53,8 +53,23 @@ export default function CheckoutPage() {
         paymentMethod
       })
     });
-    const data = await res.json();
+
+    // API routes can return an empty body when the server fails before Next.js
+    // can serialize its normal JSON error response. Avoid masking that problem
+    // with the unhelpful "Unexpected end of JSON input" browser error.
+    const responseText = await res.text();
+    let data = {};
+    try {
+      data = responseText ? JSON.parse(responseText) : {};
+    } catch {
+      throw new Error("The order service returned an invalid response. Please try again or contact the store on WhatsApp.");
+    }
+
+    if (!responseText) {
+      throw new Error("The order service did not return a response. Please try again or contact the store on WhatsApp.");
+    }
     if (!res.ok) throw new Error(data.error || "Could not create order");
+    if (!data.order) throw new Error("The order service did not return an order confirmation.");
     return data.order;
   }
 
